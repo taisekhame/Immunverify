@@ -1,0 +1,19 @@
+{
+  "name": "immunverify",
+  "version": "1.0.0",
+  "description": "ImmunVerify — Biometric Vaccination Verification for Nigeria. Landing page + interactive health worker app prototype.",
+  "type": "module",
+  "scripts": {
+    "dev": "npx vercel dev",
+    "deploy": "npx vercel --prod"
+  },
+  "keywords": [
+    "immunverify",
+    "vaccination",
+    "biometric",
+    "nigeria",
+    "public-health"
+  ],
+  "author": "",
+  "license": "ISC"
+}

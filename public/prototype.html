@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ImmunVerify · Health Worker App Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0B1F3A;
+  --navy-mid: #132d52;
+  --amber: #E8A020;
+  --amber-light: #f5c254;
+  --white: #F7F9FC;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --muted: #8a9ab5;
+  --text: #1a2640;
+  --text-soft: #4a5568;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --blue: #2563eb;
+  --sans: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: #e8edf5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2rem 1rem;
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.page-header h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.01em;
+}
+.page-header h1 span { color: var(--amber); }
+.page-header p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── PHONE SHELL ── */
+.phone-wrap {
+  position: relative;
+  width: 375px;
+  max-width: 100%;
+}
+
+.phone-shell {
+  background: #1a1a2e;
+  border-radius: 48px;
+  padding: 14px;
+  box-shadow:
+    0 0 0 1px #333,
+    0 30px 80px rgba(0,0,0,0.35),
+    inset 0 0 0 1px #2a2a3e;
+  position: relative;
+}
+
+.phone-notch {
+  width: 120px;
+  height: 30px;
+  background: #1a1a2e;
+  border-radius: 0 0 20px 20px;
+  margin: 0 auto 0;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.notch-cam {
+  width: 10px; height: 10px;
+  background: #2a2a3e;
+  border-radius: 50%;
+  border: 2px solid #333;
+}
+.notch-speaker {
+  width: 40px; height: 5px;
+  background: #2a2a3e;
+  border-radius: 99px;
+}
+
+.phone-screen {
+  background: var(--white);
+  border-radius: 36px;
+  overflow: hidden;
+  height: 720px;
+  position: relative;
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  background: var(--navy);
+  padding: 10px 20px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.7);
+  font-weight: 500;
+}
+.status-time { font-weight: 600; color: white; }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 0.65rem; }
+
+/* ── APP HEADER ── */
+.app-header {
+  background: var(--navy);
+  padding: 10px 20px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-logo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.01em;
+}
+.app-logo span { color: var(--amber); }
+.app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-badge {
+  background: rgba(232,160,32,0.15);
+  color: var(--amber);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.back-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: white;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.back-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  flex-direction: column;
+  height: calc(720px - 26px - 56px); /* minus status bar and app header */
+  overflow-y: auto;
+}
+.screen.active { display: flex; }
+
+/* scrollbar */
+.screen::-webkit-scrollbar { width: 3px; }
+.screen::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ── HOME SCREEN ── */
+.home-hero {
+  background: var(--navy);
+  padding: 20px 20px 28px;
+  color: white;
+}
+.worker-greeting {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.worker-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.session-info {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+}
+.session-stat { text-align: center; }
+.session-stat-num {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--amber);
+  display: block;
+}
+.session-stat-label {
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.home-body { padding: 20px; flex: 1; }
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.main-action-btn {
+  width: 100%;
+  background: var(--amber);
+  color: var(--navy);
+  border: none;
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  transition: transform 0.15s, background 0.15s;
+  text-align: left;
+}
+.main-action-btn:hover { transform: scale(0.99); background: var(--amber-light); }
+
+.action-icon {
+  width: 44px; height: 44px;
+  background: rgba(11,31,58,0.12);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.action-text-wrap { flex: 1; }
+.action-title { font-size: 0.95rem; font-weight: 700; display: block; }
+.action-sub { font-size: 0.72rem; font-weight: 400; opacity: 0.7; margin-top: 2px; display: block; }
+
+.secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sec-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: var(--sans);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  transition: border-color 0.15s;
+  text-align: left;
+}
+.sec-btn:hover { border-color: var(--amber); }
+.sec-icon { font-size: 1.1rem; }
+.sec-label { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+
+.pending-section { margin-top: 20px; }
+
+.pending-card {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.pending-card:hover { border-color: var(--amber); }
+.pending-dot {
+  width: 8px; height: 8px;
+  background: var(--amber);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.pending-text { flex: 1; }
+.pending-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.pending-detail { font-size: 0.7rem; color: var(--text-soft); margin-top: 1px; }
+.pending-arrow { color: var(--muted); font-size: 0.8rem; }
+
+/* ── SCAN SCREEN ── */
+.scan-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: var(--navy); }
+
+.scan-viewfinder {
+  width: 220px; height: 220px;
+  border-radius: 20px;
+  position: relative;
+  background: rgba(255,255,255,0.03);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px;
+}
+
+/* Corner markers */
+.scan-viewfinder::before, .scan-viewfinder::after {
+  content: '';
+  position: absolute;
+  width: 30px; height: 30px;
+  border-color: var(--amber);
+  border-style: solid;
+}
+.scan-viewfinder::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 8px 0 0 0; }
+.scan-viewfinder::after  { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 8px 0; }
+
+.vf-corner-tr, .vf-corner-bl {
+  position: absolute;
+  width: 30px; height: 30px;
+  border-color: var(--amber);
+  border-style: solid;
+}
+.vf-corner-tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 8px 0 0; }
+.vf-corner-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 8px; }
+
+.scan-hand-icon {
+  font-size: 4rem;
+  opacity: 0.6;
+  animation: hand-pulse 2s ease-in-out infinite;
+}
+@keyframes hand-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+
+.scan-line-anim {
+  position: absolute;
+  left: 10px; right: 10px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  top: 20%;
+  animation: scan-move 2s ease-in-out infinite;
+  border-radius: 2px;
+}
+@keyframes scan-move {
+  0%   { top: 15%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: 85%; opacity: 0; }
+}
+
+.scan-label {
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.scan-sublabel {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+  line-height: 1.5;
+  max-width: 240px;
+}
+
+.scan-options {
+  margin-top: 28px;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+.scan-opt-btn {
+  flex: 1;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 8px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.scan-opt-btn:hover { border-color: var(--amber); background: rgba(232,160,32,0.08); }
+
+.simulate-row {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+.sim-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.12s;
+}
+.sim-btn:hover { transform: scale(0.98); }
+.sim-returning { background: #16a34a; color: white; }
+.sim-new { background: var(--amber); color: var(--navy); }
+
+.sim-label {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+  margin-top: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── RETURNING CHILD ── */
+.result-body { flex: 1; overflow-y: auto; padding: 20px; }
+
+.verify-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--green-bg);
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.verify-check {
+  width: 36px; height: 36px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.verify-text strong { display: block; font-size: 0.88rem; color: var(--green); font-weight: 600; }
+.verify-text span { font-size: 0.72rem; color: #166534; }
+
+.child-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.child-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.child-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber) 0%, #e05c20 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.child-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+.child-meta { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+.child-id { font-size: 0.65rem; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.05em; }
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+.info-label { color: var(--muted); }
+.info-value { font-weight: 500; color: var(--text); text-align: right; }
+
+.vaccine-history { margin-bottom: 14px; }
+.vaccine-history-title {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.vaccine-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.vax-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.vax-dot.done { background: var(--green); }
+.vax-dot.due  { background: var(--amber); }
+.vax-dot.future { background: var(--border); }
+.vax-name { font-size: 0.8rem; color: var(--text); flex: 1; }
+.vax-status {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.vax-status.done { background: var(--green-bg); color: var(--green); }
+.vax-status.due  { background: #fffbeb; color: #92400e; }
+.vax-status.future { background: #f1f5f9; color: var(--muted); }
+
+.next-due-banner {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.next-due-icon { font-size: 1.4rem; }
+.next-due-label { font-size: 0.7rem; color: #92400e; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.next-due-name { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+.record-btn {
+  width: 100%;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 8px;
+}
+.record-btn:hover { background: var(--navy-mid); }
+
+.skip-btn {
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.skip-btn:hover { border-color: var(--navy); color: var(--text); }
+
+/* ── NEW CHILD / ENROL ── */
+.enrol-body { flex: 1; overflow-y: auto; padding: 20px; }
+
+.enrol-intro {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.enrol-intro-icon { font-size: 1.1rem; margin-top: 1px; }
+.enrol-intro p { font-size: 0.78rem; color: #1e40af; line-height: 1.5; }
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+.form-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.form-input:focus { border-color: var(--amber); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.radio-group { display: flex; gap: 8px; }
+.radio-opt {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.radio-opt.selected {
+  border-color: var(--amber);
+  background: #fffbeb;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.proxy-notice {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 0.76rem;
+  color: #166534;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.enrol-submit-btn {
+  width: 100%;
+  background: var(--amber);
+  color: var(--navy);
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background 0.15s;
+}
+.enrol-submit-btn:hover { background: var(--amber-light); }
+
+/* ── RECORD DOSE ── */
+.dose-body { flex: 1; overflow-y: auto; padding: 20px; }
+
+.dose-child-banner {
+  background: var(--navy);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dose-child-avatar {
+  width: 38px; height: 38px;
+  background: var(--amber);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.dose-child-name { font-size: 0.88rem; font-weight: 600; color: white; }
+.dose-child-meta { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+
+.vaccine-select-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.vax-select-card {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+.vax-select-card:hover { border-color: var(--amber); }
+.vax-select-card.selected {
+  border-color: var(--amber);
+  background: #fffbeb;
+}
+.vax-select-card.due-highlight {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.vax-select-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.vax-select-dose { font-size: 0.68rem; color: var(--text-soft); margin-top: 2px; }
+.vax-due-tag {
+  display: inline-block;
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.location-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.loc-icon { font-size: 1.1rem; }
+.loc-text { flex: 1; }
+.loc-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.loc-coords { font-size: 0.68rem; color: var(--muted); margin-top: 1px; font-family: monospace; }
+.loc-status { font-size: 0.68rem; color: var(--green); font-weight: 600; }
+
+.offline-notice {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.74rem;
+  color: #166534;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.confirm-dose-btn {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.confirm-dose-btn:hover { background: #15803d; }
+
+/* ── SUCCESS SCREEN ── */
+.success-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 24px;
+  text-align: center;
+}
+
+.success-ring {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  border: 3px solid #86efac;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 24px;
+  animation: success-pop 0.4s ease;
+}
+@keyframes success-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.success-check { font-size: 2.5rem; }
+
+.success-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.success-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  line-height: 1.6;
+  max-width: 260px;
+  margin-bottom: 28px;
+}
+
+.success-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.success-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+.success-row:last-child { margin-bottom: 0; }
+.success-row-label { color: var(--muted); }
+.success-row-value { font-weight: 600; color: var(--text); }
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.sync-dot {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.next-child-btn {
+  width: 100%;
+  background: var(--amber);
+  color: var(--navy);
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 8px;
+}
+.next-child-btn:hover { background: var(--amber-light); }
+
+.home-return-btn {
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+}
+
+/* ── FLOW INDICATOR ── */
+.flow-bar {
+  background: var(--navy);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.flow-step {
+  width: 24px; height: 3px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 99px;
+  transition: background 0.3s;
+}
+.flow-step.active { background: var(--amber); }
+.flow-step.done { background: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <a href="/" style="display:inline-block;margin-bottom:1rem;font-size:0.75rem;font-weight:600;color:var(--navy);text-decoration:none;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;">← Back to main site</a>
+  <h1>Immun<span>Verify</span></h1>
+  <p>Health Worker App · Interactive Prototype</p>
+</div>
+
+<div class="phone-wrap">
+  <div class="phone-shell">
+    <div class="phone-notch">
+      <div class="notch-cam"></div>
+      <div class="notch-speaker"></div>
+    </div>
+
+    <div class="phone-screen">
+      <!-- STATUS BAR -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <span>📶</span>
+          <span>🔋</span>
+        </div>
+      </div>
+
+      <!-- APP HEADER -->
+      <div class="app-header" id="appHeader">
+        <div class="app-logo" id="appLogoArea">Immun<span>Verify</span></div>
+        <div class="app-header-right">
+          <span class="header-badge" id="headerBadge">Offline</span>
+          <button class="back-btn" id="backBtn" style="display:none" onclick="goBack()">←</button>
+        </div>
+      </div>
+
+      <!-- FLOW BAR -->
+      <div class="flow-bar" id="flowBar" style="display:none">
+        <div class="flow-step" id="fs1"></div>
+        <div class="flow-step" id="fs2"></div>
+        <div class="flow-step" id="fs3"></div>
+        <div class="flow-step" id="fs4"></div>
+      </div>
+
+      <!-- ── SCREEN: HOME ── -->
+      <div class="screen active" id="screen-home">
+        <div class="home-hero">
+          <div class="worker-greeting">Good morning,</div>
+          <div class="worker-name">Nurse Amina Okafor</div>
+          <div class="session-info">
+            <div class="session-stat">
+              <span class="session-stat-num">14</span>
+              <div class="session-stat-label">Today's doses</div>
+            </div>
+            <div class="session-stat">
+              <span class="session-stat-num">3</span>
+              <div class="session-stat-label">New enrolments</div>
+            </div>
+            <div class="session-stat">
+              <span class="session-stat-num">2</span>
+              <div class="session-stat-label">Pending sync</div>
+            </div>
+          </div>
+        </div>
+        <div class="home-body">
+          <div class="section-label">Quick actions</div>
+          <button class="main-action-btn" onclick="goTo('screen-scan')">
+            <div class="action-icon">🖐</div>
+            <div class="action-text-wrap">
+              <span class="action-title">Scan Fingerprint</span>
+              <span class="action-sub">Identify child · record a dose</span>
+            </div>
+          </button>
+          <div class="secondary-actions">
+            <button class="sec-btn" onclick="goTo('screen-enrol')">
+              <span class="sec-icon">➕</span>
+              <span>Enrol new child</span>
+              <span class="sec-label">Skip scan · register directly</span>
+            </button>
+            <button class="sec-btn">
+              <span class="sec-icon">📊</span>
+              <span>Today's log</span>
+              <span class="sec-label">View recorded doses</span>
+            </button>
+          </div>
+
+          <div class="pending-section">
+            <div class="section-label">Defaulter follow-up</div>
+            <div class="pending-card">
+              <div class="pending-dot"></div>
+              <div class="pending-text">
+                <div class="pending-name">Chisom Eze</div>
+                <div class="pending-detail">OPV-2 overdue · 3 weeks</div>
+              </div>
+              <span class="pending-arrow">›</span>
+            </div>
+            <div class="pending-card">
+              <div class="pending-dot"></div>
+              <div class="pending-text">
+                <div class="pending-name">Ibrahim Musa</div>
+                <div class="pending-detail">Penta-3 overdue · 6 days</div>
+              </div>
+              <span class="pending-arrow">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN: SCAN ── -->
+      <div class="screen" id="screen-scan">
+        <div class="scan-body">
+          <div class="scan-viewfinder">
+            <div class="vf-corner-tr"></div>
+            <div class="vf-corner-bl"></div>
+            <div class="scan-hand-icon">🖐</div>
+            <div class="scan-line-anim"></div>
+          </div>
+          <div class="scan-label">Place child's fingers in frame</div>
+          <div class="scan-sublabel">Hold steady for 2 seconds. For infants under 6 months, use mother's fingerprint.</div>
+          <div class="scan-options">
+            <button class="scan-opt-btn" onclick="goTo('screen-enrol')">👶 Use mother's print</button>
+            <button class="scan-opt-btn">🔌 Plug-in scanner</button>
+          </div>
+          <div class="simulate-row">
+            <button class="sim-btn sim-returning" onclick="goTo('screen-returning')">✓ Returning child</button>
+            <button class="sim-btn sim-new" onclick="goTo('screen-enrol')">+ New child</button>
+          </div>
+          <div class="sim-label">Simulate scan result →</div>
+        </div>
+      </div>
+
+      <!-- ── SCREEN: RETURNING CHILD ── -->
+      <div class="screen" id="screen-returning">
+        <div class="result-body">
+          <div class="verify-badge">
+            <div class="verify-check">✓</div>
+            <div class="verify-text">
+              <strong>Identity verified</strong>
+              <span>Match confidence: 98.4% · 0.3s</span>
+            </div>
+          </div>
+
+          <div class="child-card">
+            <div class="child-card-top">
+              <div class="child-avatar">👦</div>
+              <div>
+                <div class="child-name">Emeka Adeyemi</div>
+                <div class="child-meta">Male · 14 weeks · Oredo LGA</div>
+                <div class="child-id">IV-2024-0391-NG</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Caregiver</span>
+              <span class="info-value">Ngozi Adeyemi (mother)</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Enrolled</span>
+              <span class="info-value">12 Mar 2024 · UBTH PHC</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Facility</span>
+              <span class="info-value">Oredo LGA PHC</span>
+            </div>
+          </div>
+
+          <div class="vaccine-history">
+            <div class="vaccine-history-title">Immunisation history</div>
+            <div class="vaccine-row">
+              <div class="vax-dot done"></div>
+              <span class="vax-name">BCG</span>
+              <span class="vax-status done">Given 12 Mar</span>
+            </div>
+            <div class="vaccine-row">
+              <div class="vax-dot done"></div>
+              <span class="vax-name">OPV-0 (birth)</span>
+              <span class="vax-status done">Given 12 Mar</span>
+            </div>
+            <div class="vaccine-row">
+              <div class="vax-dot done"></div>
+              <span class="vax-name">Penta-1 + OPV-1</span>
+              <span class="vax-status done">Given 18 Apr</span>
+            </div>
+            <div class="vaccine-row">
+              <div class="vax-dot due"></div>
+              <span class="vax-name">Penta-2 + OPV-2</span>
+              <span class="vax-status due">Due today</span>
+            </div>
+            <div class="vaccine-row">
+              <div class="vax-dot future"></div>
+              <span class="vax-name">Penta-3 + OPV-3</span>
+              <span class="vax-status future">Week 18</span>
+            </div>
+            <div class="vaccine-row">
+              <div class="vax-dot future"></div>
+              <span class="vax-name">MCV-1</span>
+              <span class="vax-status future">9 months</span>
+            </div>
+          </div>
+
+          <div class="next-due-banner">
+            <div class="next-due-icon">💉</div>
+            <div>
+              <div class="next-due-label">Due now</div>
+              <div class="next-due-name">Penta-2 + OPV-2</div>
+            </div>
+          </div>
+
+          <button class="record-btn" onclick="goTo('screen-dose')">Record today's dose →</button>
+          <button class="skip-btn">No dose today · close</button>
+        </div>
+      </div>
+
+      <!-- ── SCREEN: ENROL ── -->
+      <div class="screen" id="screen-enrol">
+        <div class="enrol-body">
+          <div class="enrol-intro">
+            <span class="enrol-intro-icon">ℹ️</span>
+            <p>No existing record found. Register this child now — fingerprint has been captured and will be linked to this enrolment.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Child's full name</label>
+            <input class="form-input" type="text" placeholder="e.g. Fatima Bello" value=""/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date of birth</label>
+              <input class="form-input" type="date" value="2024-03-01"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sex</label>
+              <div class="radio-group">
+                <div class="radio-opt selected" onclick="selectRadio(this)">F</div>
+                <div class="radio-opt" onclick="selectRadio(this)">M</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Caregiver name</label>
+            <input class="form-input" type="text" placeholder="Mother / father / guardian" value="Amina Bello"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Caregiver phone (optional)</label>
+            <input class="form-input" type="tel" placeholder="+234 xxx xxxx xxx"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Settlement / ward</label>
+            <input class="form-input" type="text" placeholder="e.g. Uselu Ward" value="Uselu Ward"/>
+          </div>
+
+          <div class="proxy-notice">
+            ✓ Mother's fingerprint captured as proxy identity. Child's own print will be enrolled at 6 months.
+          </div>
+
+          <button class="enrol-submit-btn" onclick="goTo('screen-dose')">Save & record first dose →</button>
+        </div>
+      </div>
+
+      <!-- ── SCREEN: RECORD DOSE ── -->
+      <div class="screen" id="screen-dose">
+        <div class="dose-body">
+          <div class="dose-child-banner">
+            <div class="dose-child-avatar">💉</div>
+            <div>
+              <div class="dose-child-name">Emeka Adeyemi</div>
+              <div class="dose-child-meta">14 weeks · IV-2024-0391-NG</div>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-bottom:10px">Select vaccine given</div>
+          <div class="vaccine-select-grid">
+            <div class="vax-select-card due-highlight selected" onclick="selectVax(this)">
+              <div class="vax-select-name">Penta-2</div>
+              <div class="vax-select-dose">DTP-HepB-Hib dose 2</div>
+              <span class="vax-due-tag">Due</span>
+            </div>
+            <div class="vax-select-card due-highlight selected" onclick="selectVax(this)">
+              <div class="vax-select-name">OPV-2</div>
+              <div class="vax-select-dose">Oral Polio dose 2</div>
+              <span class="vax-due-tag">Due</span>
+            </div>
+            <div class="vax-select-card" onclick="selectVax(this)">
+              <div class="vax-select-name">Vitamin A</div>
+              <div class="vax-select-dose">Supplementation</div>
+            </div>
+            <div class="vax-select-card" onclick="selectVax(this)">
+              <div class="vax-select-name">Other</div>
+              <div class="vax-select-dose">Specify manually</div>
+            </div>
+          </div>
+
+          <div class="location-row">
+            <span class="loc-icon">📍</span>
+            <div class="loc-text">
+              <div class="loc-name">Oredo LGA PHC — Outreach Point 3</div>
+              <div class="loc-coords">6.3449° N, 5.6166° E</div>
+            </div>
+            <span class="loc-status">GPS ✓</span>
+          </div>
+
+          <div class="offline-notice">
+            <span>📵</span>
+            <span>No network. Record saved locally — will sync automatically when connection returns.</span>
+          </div>
+
+          <button class="confirm-dose-btn" onclick="goTo('screen-success')">✓ Confirm dose recorded</button>
+        </div>
+      </div>
+
+      <!-- ── SCREEN: SUCCESS ── -->
+      <div class="screen" id="screen-success">
+        <div class="success-body">
+          <div class="success-ring">
+            <span class="success-check">✓</span>
+          </div>
+          <div class="success-title">Dose recorded</div>
+          <div class="success-subtitle">Penta-2 and OPV-2 logged for Emeka Adeyemi. Record queued for sync.</div>
+
+          <div class="success-summary">
+            <div class="success-row">
+              <span class="success-row-label">Child</span>
+              <span class="success-row-value">Emeka Adeyemi</span>
+            </div>
+            <div class="success-row">
+              <span class="success-row-label">Vaccines</span>
+              <span class="success-row-value">Penta-2, OPV-2</span>
+            </div>
+            <div class="success-row">
+              <span class="success-row-label">Location</span>
+              <span class="success-row-value">Oredo LGA PHC</span>
+            </div>
+            <div class="success-row">
+              <span class="success-row-label">Time</span>
+              <span class="success-row-value">9:43 AM · 13 Jun 2026</span>
+            </div>
+            <div class="success-row">
+              <span class="success-row-label">Next due</span>
+              <span class="success-row-value">Penta-3 + OPV-3 · Week 18</span>
+            </div>
+          </div>
+
+          <div class="sync-status">
+            <div class="sync-dot"></div>
+            Queued · will sync when connected
+          </div>
+
+          <button class="next-child-btn" onclick="goTo('screen-scan')">Scan next child</button>
+          <button class="home-return-btn" onclick="goTo('screen-home')">Back to home</button>
+        </div>
+      </div>
+
+    </div><!-- /phone-screen -->
+  </div><!-- /phone-shell -->
+</div><!-- /phone-wrap -->
+
+<script>
+  const history = [];
+  const flowScreens = ['screen-scan', 'screen-returning', 'screen-enrol', 'screen-dose', 'screen-success'];
+
+  function goTo(screenId) {
+    const current = document.querySelector('.screen.active');
+    if (current) {
+      history.push(current.id);
+      current.classList.remove('active');
+    }
+    const next = document.getElementById(screenId);
+    if (next) next.classList.add('active');
+    updateChrome(screenId);
+  }
+
+  function goBack() {
+    if (history.length === 0) return;
+    const prev = history.pop();
+    const current = document.querySelector('.screen.active');
+    if (current) current.classList.remove('active');
+    document.getElementById(prev).classList.add('active');
+    updateChrome(prev);
+  }
+
+  function updateChrome(screenId) {
+    const backBtn = document.getElementById('backBtn');
+    const flowBar = document.getElementById('flowBar');
+    const logoArea = document.getElementById('appLogoArea');
+
+    const titles = {
+      'screen-home': null,
+      'screen-scan': 'Scan Fingerprint',
+      'screen-returning': 'Child Record',
+      'screen-enrol': 'New Enrolment',
+      'screen-dose': 'Record Dose',
+      'screen-success': 'Dose Recorded'
+    };
+
+    const isHome = screenId === 'screen-home';
+    backBtn.style.display = isHome ? 'none' : 'flex';
+
+    if (isHome) {
+      logoArea.innerHTML = 'Immun<span style="color:var(--amber)">Verify</span>';
+      flowBar.style.display = 'none';
+    } else {
+      logoArea.textContent = titles[screenId] || 'ImmunVerify';
+      flowBar.style.display = 'flex';
+      updateFlowBar(screenId);
+    }
+  }
+
+  function updateFlowBar(screenId) {
+    const order = ['screen-scan', 'screen-returning', 'screen-dose', 'screen-success'];
+    const enrolOrder = ['screen-scan', 'screen-enrol', 'screen-dose', 'screen-success'];
+    const useOrder = history.includes('screen-enrol') ? enrolOrder : order;
+    const idx = useOrder.indexOf(screenId);
+
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('fs' + i);
+      el.className = 'flow-step';
+      if (i - 1 < idx) el.classList.add('done');
+      else if (i - 1 === idx) el.classList.add('active');
+    }
+  }
+
+  function selectRadio(el) {
+    el.closest('.radio-group').querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function selectVax(el) {
+    el.classList.toggle('selected');
+  }
+
+  // Simulate clock
+  function updateTime() {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    document.querySelector('.status-time').textContent = h + ':' + m;
+  }
+  updateTime();
+  setInterval(updateTime, 60000);
+</script>
+</body>
+</html>
